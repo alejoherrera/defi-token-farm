@@ -1,24 +1,76 @@
-# dependencies
-node_modules
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-# yarn
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
+# Environment variables - NEVER commit these
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+**/.env
+**/.env.*
+*.env
+*.env.txt
+env.txt
 
-# eslint
-.eslintcache
-
-# misc
-.DS_Store
+# Build outputs
+/build
+/dist
+/.next/
+/out/
 
 # IDE
-.vscode
-.idea
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# cli
-dist
- .env
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Hardhat
+cache/
+artifacts/
+typechain/
+typechain-types/
+
+# Coverage
+coverage/
+coverage.json
+*.lcov
+
+# Foundry
+out/
+cache_forge/
+
+# Logs
+logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Blockchain
+.secret
+.mnemonic
+*.key
+**/contracts/*.key
+**/contracts/*.env*
+
+# Test files
+.nyc_output
+
+# Local development
+.cache/
