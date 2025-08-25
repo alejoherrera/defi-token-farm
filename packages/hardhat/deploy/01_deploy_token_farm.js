@@ -1,50 +1,45 @@
-const { ethers } = require("hardhat");
+import { ethers } from "hardhat";
 
-module.exports = async ({ getNamedAccounts, deployments }) => {
+export default async ({ getNamedAccounts, deployments }) => {
   const { deploy } = deployments;
   const { deployer } = await getNamedAccounts();
-
+  
   console.log("🚀 Deploying Token Farm contracts...");
-
-  // 1. Deploy DAPP Token (recompensas)
+  
+  // 1. Deploy DAPP Token (reward token)
   const dappToken = await deploy("DappToken", {
     from: deployer,
-    args: [deployer], // initialOwner
     log: true,
-    autoMine: true,
+    waitConfirmations: 1,
   });
 
-  // 2. Deploy LP Token (para staking)
-  const lpToken = await deploy("LPToken", {
-    from: deployer,
-    args: [deployer], // initialOwner
-    log: true,
-    autoMine: true,
-  });
+  console.log(`📄 DappToken deployed to: ${dappToken.address}`);
 
-  // 3. Deploy Token Farm
+  // 2. Deploy TokenFarm contract
   const tokenFarm = await deploy("TokenFarm", {
     from: deployer,
-    args: [dappToken.address, lpToken.address],
+    args: [dappToken.address],
     log: true,
-    autoMine: true,
+    waitConfirmations: 1,
   });
 
-  console.log("📋 Contract addresses:");
-  console.log("DAPP Token:", dappToken.address);
-  console.log("LP Token:", lpToken.address);
-  console.log("Token Farm:", tokenFarm.address);
+  console.log(`🏭 TokenFarm deployed to: ${tokenFarm.address}`);
 
-  // 4. Setup: Transfer ownership of DAPP token to TokenFarm so it can mint rewards
+  // 3. Transfer tokens to TokenFarm contract for rewards
   const dappTokenContract = await ethers.getContractAt("DappToken", dappToken.address);
-  await dappTokenContract.transferOwnership(tokenFarm.address);
-  console.log("✅ DAPP Token ownership transferred to TokenFarm");
+  const tokenFarmContract = await ethers.getContractAt("TokenFarm", tokenFarm.address);
 
-  // 5. Mint some LP tokens to deployer for testing
-  const lpTokenContract = await ethers.getContractAt("LPToken", lpToken.address);
-  const testAmount = ethers.parseEther("10000"); // 10,000 LP tokens
-  await lpTokenContract.mint(deployer, testAmount);
-  console.log("💰 Minted 10,000 LP tokens to deployer for testing");
+  // Transfer all DAPP tokens to the farm contract
+  const totalSupply = await dappTokenContract.totalSupply();
+  console.log(`💰 Transferring ${ethers.utils.formatEther(totalSupply)} DAPP tokens to TokenFarm...`);
+  
+  const transferTx = await dappTokenContract.transfer(tokenFarm.address, totalSupply);
+  await transferTx.wait();
+
+  console.log("✅ Token Farm deployment complete!");
+  console.log(`📋 DappToken: ${dappToken.address}`);
+  console.log(`📋 TokenFarm: ${tokenFarm.address}`);
 };
 
-module.exports.tags = ["TokenFarm"];
+// Tags for deployment
+export const tags = ["TokenFarm", "DappToken"];
